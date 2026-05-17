@@ -1,0 +1,38 @@
+@model IEnumerable<TechMove.Web.Models.ServiceRequest>
+
+@{
+    ViewData["Title"] = "Service Requests";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1>Service Requests</h1>
+    <a class="btn btn-primary" asp-action="Create">Add Service Request</a>
+</div>
+
+<table class="table table-striped align-middle">
+    <thead>
+        <tr>
+            <th>Client</th>
+            <th>Contract</th>
+            <th>Description</th>
+            <th>USD</th>
+            <th>Rate</th>
+            <th>ZAR</th>
+            <th>Status</th>
+        </tr>
+    </thead>
+    <tbody>
+    @foreach (var request in Model)
+    {
+        <tr>
+            <td>@request.Contract?.Client?.Name</td>
+            <td>@request.Contract?.ServiceLevel</td>
+            <td>@request.Description</td>
+            <td>@request.UsdCost.ToString("N2")</td>
+            <td>@request.ExchangeRate.ToString("N4")</td>
+            <td>R @request.Cost.ToString("N2")</td>
+            <td>@request.Status</td>
+        </tr>
+    }
+    </tbody>
+</table>

@@ -1,0 +1,13 @@
+﻿@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<div class="py-4">
+    <h1 class="display-5">TechMove Contract Operations</h1>
+    <p class="lead">Manage clients, contracts, signed agreements, service requests, and USD-to-ZAR costing from one MVC prototype.</p>
+    <div class="d-flex flex-wrap gap-2">
+        <a class="btn btn-primary" asp-controller="Contracts" asp-action="Index">View Contracts</a>
+        <a class="btn btn-outline-primary" asp-controller="ServiceRequests" asp-action="Create">Create Service Request</a>
+        <a class="btn btn-outline-secondary" asp-controller="Clients" asp-action="Create">Add Client</a>
+    </div>
+</div>
