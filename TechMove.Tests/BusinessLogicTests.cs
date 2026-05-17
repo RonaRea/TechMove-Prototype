@@ -1,5 +1,6 @@
 using TechMove.Web.Models;
 using TechMove.Web.Services;
+using TechMove.Web.Services.ContractStates;
 
 namespace TechMove.Tests;
 
@@ -39,7 +40,7 @@ public class BusinessLogicTests
     [InlineData(ContractStatus.OnHold)]
     public void EnsureServiceRequestCanBeCreated_BlocksExpiredAndOnHoldContracts(ContractStatus status)
     {
-        var workflow = new ContractWorkflowService();
+        var workflow = new ContractWorkflowService(CreateStateFactory());
         var contract = new Contract { Status = status, ServiceLevel = "Premium" };
 
         var error = Assert.Throws<InvalidOperationException>(() =>
@@ -51,9 +52,31 @@ public class BusinessLogicTests
     [Fact]
     public void EnsureServiceRequestCanBeCreated_AllowsActiveContracts()
     {
-        var workflow = new ContractWorkflowService();
+        var workflow = new ContractWorkflowService(CreateStateFactory());
         var contract = new Contract { Status = ContractStatus.Active, ServiceLevel = "Premium" };
 
         workflow.EnsureServiceRequestCanBeCreated(contract);
+    }
+
+    [Fact]
+    public void ContractStateFactory_ReturnsStateForContractStatus()
+    {
+        var factory = CreateStateFactory();
+
+        var state = factory.Create(ContractStatus.OnHold);
+
+        Assert.False(state.CanCreateServiceRequest);
+        Assert.Equal(ContractStatus.OnHold, state.Status);
+    }
+
+    private static ContractStateFactory CreateStateFactory()
+    {
+        return new ContractStateFactory(
+        [
+            new DraftContractState(),
+            new ActiveContractState(),
+            new ExpiredContractState(),
+            new OnHoldContractState()
+        ]);
     }
 }

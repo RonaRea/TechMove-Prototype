@@ -4,11 +4,15 @@ using Microsoft.EntityFrameworkCore;
 using TechMove.Web.Data;
 using TechMove.Web.Models;
 using TechMove.Web.Services;
+using TechMove.Web.Services.Observers;
 using TechMove.Web.ViewModels;
 
 namespace TechMove.Web.Controllers;
 
-public class ContractsController(TechMoveDbContext context, IAgreementStorageService agreementStorage) : Controller
+public class ContractsController(
+    TechMoveDbContext context,
+    IAgreementStorageService agreementStorage,
+    IContractEventPublisher contractEventPublisher) : Controller
 {
     public async Task<IActionResult> Index(DateTime? startDate, DateTime? endDate, ContractStatus? status)
     {
@@ -76,6 +80,7 @@ public class ContractsController(TechMoveDbContext context, IAgreementStorageSer
 
         context.Contracts.Add(contract);
         await context.SaveChangesAsync();
+        await contractEventPublisher.PublishAsync(new ContractEvent("ContractCreated", contract, DateTime.UtcNow));
 
         return RedirectToAction(nameof(Index));
     }

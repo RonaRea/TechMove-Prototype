@@ -1,4 +1,5 @@
 using TechMove.Web.Models;
+using TechMove.Web.Services.ContractStates;
 
 namespace TechMove.Web.Services;
 
@@ -7,13 +8,15 @@ public interface IContractWorkflowService
     void EnsureServiceRequestCanBeCreated(Contract contract);
 }
 
-public class ContractWorkflowService : IContractWorkflowService
+public class ContractWorkflowService(IContractStateFactory stateFactory) : IContractWorkflowService
 {
     public void EnsureServiceRequestCanBeCreated(Contract contract)
     {
-        if (contract.Status is ContractStatus.Expired or ContractStatus.OnHold)
+        var state = stateFactory.Create(contract.Status);
+
+        if (!state.CanCreateServiceRequest)
         {
-            throw new InvalidOperationException("A service request cannot be created for an expired or on-hold contract.");
+            throw new InvalidOperationException(state.ServiceRequestBlockedReason);
         }
     }
 }
