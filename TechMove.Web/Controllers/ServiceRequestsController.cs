@@ -1,33 +1,21 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
-using Microsoft.EntityFrameworkCore;
-using TechMove.Web.Data;
 using TechMove.Web.Models;
-using TechMove.Web.Services;
+using TechMove.Web.Services.ApiClients;
 using TechMove.Web.ViewModels;
 
 namespace TechMove.Web.Controllers;
 
-public class ServiceRequestsController(
-    TechMoveDbContext context,
-    ICurrencyExchangeService exchangeService,
-    ICurrencyCalculator currencyCalculator,
-    IContractWorkflowService workflowService) : Controller
+public class ServiceRequestsController(ITechMoveApiClient apiClient) : Controller
 {
     public async Task<IActionResult> Index()
     {
-        var requests = await context.ServiceRequests
-            .Include(request => request.Contract)
-            .ThenInclude(contract => contract!.Client)
-            .OrderByDescending(request => request.Id)
-            .ToListAsync();
-
-        return View(requests);
+        return View(await apiClient.GetServiceRequestsAsync());
     }
 
     public async Task<IActionResult> Create(int? contractId)
     {
-        var rate = await exchangeService.GetUsdToZarRateAsync();
+        var rate = await apiClient.GetUsdToZarRateAsync();
         await PopulateContractsAsync();
 
         return View(new ServiceRequestFormViewModel
@@ -44,57 +32,32 @@ public class ServiceRequestsController(
         ModelState.Remove(nameof(model.ExchangeRate));
         ModelState.Remove(nameof(model.Cost));
 
-        model.ExchangeRate = await exchangeService.GetUsdToZarRateAsync();
-        model.Cost = model.UsdCost > 0
-            ? currencyCalculator.ConvertUsdToZar(model.UsdCost, model.ExchangeRate)
-            : 0;
-
-        var contract = await context.Contracts.FindAsync(model.ContractId);
-        if (contract is null)
-        {
-            ModelState.AddModelError(nameof(model.ContractId), "Select a valid contract.");
-        }
-        else
+        if (ModelState.IsValid)
         {
             try
             {
-                workflowService.EnsureServiceRequestCanBeCreated(contract);
+                await apiClient.CreateServiceRequestAsync(model);
+                return RedirectToAction(nameof(Index));
             }
             catch (InvalidOperationException ex)
             {
-                ModelState.AddModelError(nameof(model.ContractId), ex.Message);
+                ModelState.AddModelError(string.Empty, ex.Message);
             }
         }
 
-        if (ModelState.IsValid)
-        {
-            context.ServiceRequests.Add(new ServiceRequest
-            {
-                ContractId = model.ContractId,
-                Description = model.Description,
-                UsdCost = model.UsdCost,
-                ExchangeRate = model.ExchangeRate,
-                Cost = model.Cost,
-                Status = model.Status
-            });
-
-            await context.SaveChangesAsync();
-            return RedirectToAction(nameof(Index));
-        }
-
+        model.ExchangeRate = await apiClient.GetUsdToZarRateAsync();
         await PopulateContractsAsync();
         return View(model);
     }
 
     private async Task PopulateContractsAsync()
     {
-        var contracts = await context.Contracts
-            .Include(contract => contract.Client)
+        var contracts = (await apiClient.GetContractsAsync(null, null, null))
             .OrderBy(contract => contract.Client!.Name)
             .Select(contract => new SelectListItem(
                 $"{contract.Client!.Name} - {contract.ServiceLevel} ({contract.Status})",
                 contract.Id.ToString()))
-            .ToListAsync();
+            .ToList();
 
         ViewBag.Contracts = contracts;
     }

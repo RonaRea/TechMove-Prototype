@@ -1,19 +1,14 @@
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using TechMove.Web.Data;
 using TechMove.Web.Models;
+using TechMove.Web.Services.ApiClients;
 
 namespace TechMove.Web.Controllers;
 
-public class ClientsController(TechMoveDbContext context) : Controller
+public class ClientsController(ITechMoveApiClient apiClient) : Controller
 {
     public async Task<IActionResult> Index()
     {
-        var clients = await context.Clients
-            .OrderBy(client => client.Name)
-            .ToListAsync();
-
-        return View(clients);
+        return View(await apiClient.GetClientsAsync());
     }
 
     public IActionResult Create() => View(new Client());
@@ -27,8 +22,7 @@ public class ClientsController(TechMoveDbContext context) : Controller
             return View(client);
         }
 
-        context.Add(client);
-        await context.SaveChangesAsync();
+        await apiClient.CreateClientAsync(client);
         return RedirectToAction(nameof(Index));
     }
 }

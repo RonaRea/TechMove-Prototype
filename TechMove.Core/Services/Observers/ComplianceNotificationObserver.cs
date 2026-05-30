@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Logging;
 using TechMove.Web.Models;
 
 namespace TechMove.Web.Services.Observers;

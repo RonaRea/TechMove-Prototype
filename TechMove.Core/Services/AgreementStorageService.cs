@@ -1,3 +1,6 @@
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Http;
+
 namespace TechMove.Web.Services;
 
 public interface IAgreementStorageService

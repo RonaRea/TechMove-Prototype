@@ -1,0 +1,11 @@
+.git
+.gitignore
+.DS_Store
+**/bin/
+**/obj/
+**/.vs/
+**/.vscode/
+**/*.user
+**/*.suo
+**/TestResults/
+**/node_modules/

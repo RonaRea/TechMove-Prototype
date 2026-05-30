@@ -1,3 +1,5 @@
+using Microsoft.Extensions.Logging;
+
 using TechMove.Web.Services.CurrencyStrategies;
 
 namespace TechMove.Web.Services;

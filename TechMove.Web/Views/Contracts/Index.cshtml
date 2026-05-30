@@ -62,6 +62,24 @@
             </td>
             <td>
                 <a class="btn btn-sm btn-outline-primary" asp-controller="ServiceRequests" asp-action="Create" asp-route-contractId="@contract.Id">New Request</a>
+                @if (contract.Status != ContractStatus.Active)
+                {
+                    <form asp-action="UpdateStatus" method="post" class="d-inline">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="id" value="@contract.Id" />
+                        <input type="hidden" name="status" value="@ContractStatus.Active" />
+                        <button type="submit" class="btn btn-sm btn-outline-success">Approve</button>
+                    </form>
+                }
+                @if (contract.Status != ContractStatus.OnHold)
+                {
+                    <form asp-action="UpdateStatus" method="post" class="d-inline">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="id" value="@contract.Id" />
+                        <input type="hidden" name="status" value="@ContractStatus.OnHold" />
+                        <button type="submit" class="btn btn-sm btn-outline-danger">Decline</button>
+                    </form>
+                }
             </td>
         </tr>
     }

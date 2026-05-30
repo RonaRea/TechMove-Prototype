@@ -1,3 +1,5 @@
+using Microsoft.Extensions.Logging;
+
 namespace TechMove.Web.Services.Observers;
 
 public class AuditLogContractObserver(ILogger<AuditLogContractObserver> logger) : IContractObserver
